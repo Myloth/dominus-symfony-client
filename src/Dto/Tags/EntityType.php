@@ -14,9 +14,4 @@ class EntityType
     public ?string $name = null;
 
     public ?string $slug = null;
-
-    public function getIri(): string
-    {
-        return $this->apiId ?? ($this->id !== null ? '/entity_types/' . $this->id : '');
-    }
 }

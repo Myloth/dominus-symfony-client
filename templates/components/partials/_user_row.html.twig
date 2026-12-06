@@ -1,0 +1,43 @@
+{% trans_default_domain 'users' %}
+<tr>
+    <td class="col-id">
+        <code class="tag-slug-pill">#{{ user.id }}</code>
+    </td>
+    <td class="col-name">
+        <strong>{{ user.username }}</strong>
+    </td>
+    <td class="col-groups">
+        {% set validGroups = user.groups|default([])|filter(g => g and g.name) %}
+        {% if validGroups is not empty %}
+            <div class="entity-badges-list">
+                {% for group in validGroups %}
+                    <span class="group-badge">
+                        {{ ux_icon('fa-solid:users') }} {{ group.name }}
+                    </span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td class="col-actions text-right">
+        <a
+            href="{{ path('admin_users_edit', {id: user.id}) }}"
+            class="action-btn action-edit"
+            title="{{ 'listing.actions.edit_title'|trans }}"
+        >
+            {{ ux_icon('fa-solid:pen') }} {{ 'listing.actions.edit'|trans }}
+        </a>
+        <button
+            type="button"
+            class="action-btn action-delete"
+            title="{{ 'listing.actions.delete_title'|trans }}"
+            data-action="live#action"
+            data-live-action-param="confirmDelete"
+            data-live-id-param="{{ user.id }}"
+            data-live-name-param="{{ user.username }}"
+        >
+            {{ ux_icon('fa-solid:trash-alt') }} {{ 'listing.actions.delete'|trans }}
+        </button>
+    </td>
+</tr>

@@ -1,0 +1,47 @@
+{% trans_default_domain 'groups' %}
+<tr>
+    <td class="col-id">
+        <code class="tag-slug-pill">#{{ group.id }}</code>
+    </td>
+    <td class="col-name">
+        <strong>{{ group.name }}</strong>
+    </td>
+    <td class="col-roles">
+        {% set validRoles = group.roles|default([])|filter(r => r and r.code) %}
+        {% if validRoles is not empty %}
+            <div class="entity-badges-list">
+                {% for role in validRoles %}
+                    {% set isAdmin = 'ADMIN' in role.code %}
+                    <span class="role-badge{{ isAdmin ? ' role-badge-admin' : '' }}">
+                        {{ ux_icon(isAdmin ? 'fa-solid:shield-alt' : 'fa-solid:tag') }} {{ role.code }}
+                    </span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td class="col-actions text-right">
+        <button
+            type="button"
+            class="action-btn action-edit"
+            title="{{ 'listing.actions.edit_title'|trans }}"
+            data-action="live#action"
+            data-live-action-param="openEditModal"
+            data-live-id-param="{{ group.id }}"
+        >
+            {{ ux_icon('fa-solid:pen') }} {{ 'listing.actions.edit'|trans }}
+        </button>
+        <button
+            type="button"
+            class="action-btn action-delete"
+            title="{{ 'listing.actions.delete_title'|trans }}"
+            data-action="live#action"
+            data-live-action-param="confirmDelete"
+            data-live-id-param="{{ group.id }}"
+            data-live-name-param="{{ group.name }}"
+        >
+            {{ ux_icon('fa-solid:trash-alt') }} {{ 'listing.actions.delete'|trans }}
+        </button>
+    </td>
+</tr>

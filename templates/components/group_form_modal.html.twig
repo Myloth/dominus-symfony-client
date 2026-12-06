@@ -1,0 +1,23 @@
+{% extends 'components/form_modal_base.html.twig' %}
+{% trans_default_domain 'groups' %}
+
+{% block modal_form_fields %}
+    {{ form_row(form.name) }}
+
+    <div class="modal-form-group {{ not form.roles.vars.valid ? 'has-error' : '' }}">
+        {{ form_label(form.roles) }}
+        {% if this.availableRoles is not empty %}
+            <div class="tom-select-container" data-live-ignore>
+                {{ form_widget(form.roles) }}
+            </div>
+        {% else %}
+            {% do form.roles.setRendered %}
+            <div class="empty-entity-types-notice">
+                {{ ux_icon('fa-solid:info-circle') }}
+                <span>{{ 'form.roles_empty'|trans }}</span>
+            </div>
+        {% endif %}
+        {{ form_errors(form.roles) }}
+        {{ form_help(form.roles) }}
+    </div>
+{% endblock %}

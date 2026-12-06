@@ -7,18 +7,18 @@ use Symfony\Component\Serializer\Attribute\Ignore;
 
 class TagSearch implements SearchDtoInterface
 {
-    public string $name = '';
-    public string $slug = '';
-    public string $entityType = '';
+    public ?string $name = '';
+    public ?string $slug = '';
+    public ?string $entityType = '';
     public int $page = 1;
     public int $itemsPerPage = 10;
 
     #[Ignore]
     public function hasCustomFilters(): bool
     {
-        return trim($this->name) !== ''
-            || trim($this->slug) !== ''
-            || trim($this->entityType) !== '';
+        return trim((string) $this->name) !== ''
+            || trim((string) $this->slug) !== ''
+            || trim((string) $this->entityType) !== '';
     }
 
     #[Ignore]
@@ -26,16 +26,16 @@ class TagSearch implements SearchDtoInterface
     {
         $filters = [];
 
-        if (trim($this->name) !== '') {
-            $filters['name'] = trim($this->name);
+        if (trim((string) $this->name) !== '') {
+            $filters['name'] = trim((string) $this->name);
         }
 
-        if (trim($this->slug) !== '') {
-            $filters['slug'] = trim($this->slug);
+        if (trim((string) $this->slug) !== '') {
+            $filters['slug'] = trim((string) $this->slug);
         }
 
-        if (trim($this->entityType) !== '') {
-            $entityTypeFilter = trim($this->entityType);
+        if (trim((string) $this->entityType) !== '') {
+            $entityTypeFilter = trim((string) $this->entityType);
             if (str_starts_with($entityTypeFilter, '/entity_types/')) {
                 $filters['entityTypes'] = $entityTypeFilter;
             } else {

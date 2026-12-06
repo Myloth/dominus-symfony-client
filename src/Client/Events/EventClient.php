@@ -4,6 +4,7 @@ namespace App\Client\Events;
 
 use App\Client\AbstractClient;
 use App\Dto\Events\Event;
+use App\Dto\Events\EventForm;
 use App\Dto\Events\EventPaginatedResponse;
 use App\Dto\Events\EventSearch;
 
@@ -58,14 +59,14 @@ class EventClient extends AbstractClient
         return $this->request('GET', "events/{$id}", Event::class);
     }
 
-    public function create(Event $event): Event
+    public function create(EventForm $event): Event
     {
         return $this->request('POST', 'events', Event::class, [
             'json' => $this->buildPayload($event),
         ]);
     }
 
-    public function update(int $id, Event $event): Event
+    public function update(int $id, EventForm $event): Event
     {
         return $this->request('PATCH', "events/{$id}", Event::class, [
             'headers' => [
@@ -95,17 +96,17 @@ class EventClient extends AbstractClient
     /**
      * @return array<string, mixed>
      */
-    private function buildPayload(Event $event): array
+    private function buildPayload(EventForm $event): array
     {
+        $description = trim((string) $event->description);
+
         return [
-            'name' => $event->name !== null ? trim($event->name) : '',
+            'name' => trim((string) $event->name),
             'startDate' => $event->startDate?->format(\DateTimeInterface::ATOM),
             'endDate' => $event->endDate?->format(\DateTimeInterface::ATOM),
             'active' => $event->active,
-            'description' => $event->description !== null && trim($event->description) !== ''
-                ? trim($event->description)
-                : null,
-            'tags' => $event->getTagIris(),
+            'description' => $description !== '' ? $description : null,
+            'tags' => array_values($event->tags),
         ];
     }
 

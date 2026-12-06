@@ -1,0 +1,44 @@
+{% extends 'components/form_modal_base.html.twig' %}
+{% trans_default_domain 'events' %}
+
+{% block modal_form_fields %}
+    {{ form_row(form.name) }}
+
+    <div class="modal-form-row">
+        {{ form_row(form.startDate) }}
+        {{ form_row(form.endDate) }}
+    </div>
+
+    <div class="modal-form-group modal-toggle-group">
+        <div class="toggle-row">
+            <div class="toggle-label-col">
+                {{ form_label(form.active) }}
+                {{ form_help(form.active) }}
+            </div>
+            <label class="toggle-switch" for="{{ form.active.vars.id }}">
+                {{ form_widget(form.active) }}
+                <span class="toggle-slider"></span>
+                <span class="toggle-status-text">{{ (form.active.vars.checked ? 'listing.status.active' : 'listing.status.inactive')|trans }}</span>
+            </label>
+        </div>
+    </div>
+
+    {{ form_row(form.description) }}
+
+    <div class="modal-form-group">
+        {{ form_label(form.tags) }}
+        {% if this.eventTags is not empty %}
+            <div class="tom-select-container" data-live-ignore>
+                {{ form_widget(form.tags) }}
+            </div>
+            {{ form_errors(form.tags) }}
+            {{ form_help(form.tags) }}
+        {% else %}
+            {% do form.tags.setRendered %}
+            <div class="empty-tags-notice">
+                {{ ux_icon('fa-solid:info-circle') }}
+                <span>{{ 'form.tags_empty'|trans({'%url%': path('admin_tags_list')})|raw }}</span>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

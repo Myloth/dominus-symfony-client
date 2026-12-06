@@ -1,34 +1,53 @@
+listing:
+  title: "Gestion des Utilisateurs"
+  count: "<strong>%count%</strong> utilisateur au total|<strong>%count%</strong> utilisateurs au total"
+  loading: "Chargement..."
+  button:
+    add: "Ajouter un utilisateur"
+    add_first: "Créer le premier utilisateur"
+    reset: "Réinitialiser"
+    reset_filters: "Réinitialiser les filtres"
+  filters:
+    name: "Nom"
+    name_placeholder: "Rechercher par nom d'utilisateur..."
+    group: "Groupe"
+    group_placeholder: "Filtrer par groupe..."
+  header:
+    id: "ID"
+    name: "Nom"
+    group: "Groupe"
+    actions: "Actions"
+  empty:
+    title: "Aucun utilisateur trouvé"
+    description: "Aucun utilisateur ne correspond à vos critères de recherche."
+  actions:
+    edit: "Modifier"
+    edit_title: "Modifier l'utilisateur"
+    delete: "Supprimer"
+    delete_title: "Supprimer l'utilisateur"
+  pagination:
+    info: "Affichage de <strong>%start%</strong> à <strong>%end%</strong> sur <strong>%total%</strong> utilisateurs"
+    per_page: "Par page :"
+    previous: "Précédent"
+    next: "Suivant"
+delete:
+  confirm_title: "Confirmer la suppression"
+  confirm_message: "Êtes-vous certain de vouloir supprimer l'utilisateur <strong>« %name% »</strong> ?"
+  warning: "Cette action est irréversible."
+  buttons:
+    cancel: "Annuler"
+    confirm: "Confirmer la suppression"
+messages:
+  deleted: "L'utilisateur « %name% » a été supprimé avec succès."
+  delete_error: "Erreur lors de la suppression de « %name% » : %error%"
+
 groups:
-  listing:
-    title: "Liste des groupes"
-    button:
-      add: "Ajouter un groupe"
-    header:
-      id: "ID"
-      name: "Nom du groupe"
-      roles: "Roles"
-      actions: "Actions"
-    form:
-      name: "Nom"
-      roleCode: "Role"
   create:
     title: "Créer un groupe"
   edit:
     title: "Modifier le groupe %group%"
 
 users:
-  listing:
-    title: "Liste des utilisateurs"
-    button:
-      add: "Ajouter un utilisateur"
-    header:
-      id: "ID"
-      name: "Nom"
-      group: "Groupe"
-      actions: "Actions"
-    form:
-      name: "Nom"
-      group: "Groupe"
   form:
     username: "Nom d'utilisateur"
     email: "Adresse email"

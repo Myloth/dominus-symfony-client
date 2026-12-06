@@ -5,6 +5,7 @@ namespace App\Client\Tags;
 use App\Client\AbstractClient;
 use App\Dto\Tags\EntityType;
 use App\Dto\Tags\Tag;
+use App\Dto\Tags\TagForm;
 use App\Dto\Tags\TagPaginatedResponse;
 use App\Dto\Tags\TagSearch;
 
@@ -62,45 +63,39 @@ class TagClient extends AbstractClient
         return $this->request('GET', "tags/{$id}", Tag::class);
     }
 
-    public function create(Tag $tag): Tag
+    public function create(TagForm $tag): Tag
     {
-        $payload = [
-            'name' => $tag->name,
-            'entityTypes' => $tag->getEntityTypeIris(),
-            'category' => $tag->category !== null && trim($tag->category) !== '' ? trim($tag->category) : null,
-        ];
-
-        if ($tag->slug !== null && trim($tag->slug) !== '') {
-            $payload['slug'] = trim($tag->slug);
-        }
-
         return $this->request('POST', 'tags', Tag::class, [
-            'json' => $payload,
+            'json' => $this->buildPayload($tag),
         ]);
     }
 
-    public function update(int $id, Tag $tag): Tag
+    public function update(int $id, TagForm $tag): Tag
     {
-        $payload = [
-            'name' => $tag->name,
-            'entityTypes' => $tag->getEntityTypeIris(),
-            'category' => $tag->category !== null && trim($tag->category) !== '' ? trim($tag->category) : null,
-        ];
-
-        if ($tag->slug !== null && trim($tag->slug) !== '') {
-            $payload['slug'] = trim($tag->slug);
-        }
-
         return $this->request('PATCH', "tags/{$id}", Tag::class, [
             'headers' => [
                 'Content-Type' => 'application/merge-patch+json',
             ],
-            'json' => $payload,
+            'json' => $this->buildPayload($tag),
         ]);
     }
 
     public function delete(int $id): void
     {
         $this->request('DELETE', "tags/{$id}", null);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildPayload(TagForm $tag): array
+    {
+        $category = trim((string) $tag->category);
+
+        return [
+            'name' => trim((string) $tag->name),
+            'entityTypes' => array_values($tag->entityTypes),
+            'category' => $category !== '' ? $category : null,
+        ];
     }
 }

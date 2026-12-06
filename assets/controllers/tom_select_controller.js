@@ -23,9 +23,25 @@ export default class extends Controller {
                 },
             },
         });
+
+        this.onFiltersReset = () => {
+            if (this.tomSelect) {
+                this.tomSelect.clear(true);
+            }
+        };
+
+        this.liveRoot = this.element.closest('[data-controller~="live"]');
+        if (this.liveRoot) {
+            this.liveRoot.addEventListener('listing:filters-reset', this.onFiltersReset);
+        }
     }
 
     disconnect() {
+        if (this.liveRoot && this.onFiltersReset) {
+            this.liveRoot.removeEventListener('listing:filters-reset', this.onFiltersReset);
+            this.liveRoot = null;
+        }
+
         if (this.tomSelect) {
             this.tomSelect.destroy();
             this.tomSelect = null;

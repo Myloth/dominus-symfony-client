@@ -1,0 +1,63 @@
+listing:
+  title: "Gestion des Groupes"
+  count: "<strong>%count%</strong> groupe au total|<strong>%count%</strong> groupes au total"
+  loading: "Chargement..."
+  button:
+    add: "Ajouter un groupe"
+    add_first: "Créer le premier groupe"
+    reset: "Réinitialiser"
+    reset_filters: "Réinitialiser les filtres"
+  filters:
+    name: "Nom"
+    name_placeholder: "Rechercher par nom de groupe..."
+    roles: "Rôles"
+    roles_placeholder: "Filtrer par rôle..."
+  header:
+    id: "ID"
+    name: "Nom du groupe"
+    roles: "Rôles"
+    actions: "Actions"
+  empty:
+    title: "Aucun groupe trouvé"
+    description: "Aucun groupe ne correspond à vos critères de recherche."
+  actions:
+    edit: "Modifier"
+    edit_title: "Modifier le groupe"
+    delete: "Supprimer"
+    delete_title: "Supprimer le groupe"
+  pagination:
+    info: "Affichage de <strong>%start%</strong> à <strong>%end%</strong> sur <strong>%total%</strong> groupes"
+    per_page: "Par page :"
+    previous: "Précédent"
+    next: "Suivant"
+form:
+  create_title: "Créer un nouveau groupe"
+  edit_title: "Modifier le groupe"
+  optional: "(optionnel)"
+  name: "Nom du groupe"
+  name_placeholder: "ex: Administrateurs, Modérateurs..."
+  roles: "Rôles"
+  roles_placeholder: "Rechercher et sélectionner des rôles..."
+  roles_help: "Sélectionnez un ou plusieurs rôles associés à ce groupe."
+  roles_empty: "Aucun rôle n'a pu être récupéré depuis l'API."
+  buttons:
+    cancel: "Annuler"
+    close: "Fermer"
+    save_create: "Créer le groupe"
+    save_edit: "Enregistrer les modifications"
+delete:
+  confirm_title: "Confirmer la suppression"
+  confirm_message: "Êtes-vous certain de vouloir supprimer le groupe <strong>« %name% »</strong> ?"
+  warning: "Cette action est irréversible. Les utilisateurs associés perdront les droits de ce groupe."
+  buttons:
+    cancel: "Annuler"
+    confirm: "Confirmer la suppression"
+messages:
+  created: "Le groupe « %name% » a été créé avec succès."
+  updated: "Le groupe « %name% » a été mis à jour avec succès."
+  deleted: "Le groupe « %name% » a été supprimé avec succès."
+  delete_error: "Erreur lors de la suppression de « %name% » : %error%"
+  load_error: "Impossible de charger le groupe sélectionné."
+  save_error: "Une erreur est survenue lors de l'enregistrement du groupe."
+  validation_error: "Une erreur de validation est survenue (ce nom de groupe existe peut-être déjà)."
+  unexpected_error: "Une erreur inattendue est survenue : %error%"

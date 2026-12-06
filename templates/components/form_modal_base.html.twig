@@ -1,0 +1,58 @@
+{% set trans_domain = this.translationDomain %}
+{% form_theme form 'components/partials/_modal_form_theme.html.twig' %}
+
+<div {{ attributes }}>
+    {% if this.isModalOpen %}
+        <div class="modal-backdrop-custom" data-action="click->live#action" data-live-action-param="closeModal"></div>
+        <div class="modal-dialog-custom {{ this.modalDialogClass }}" role="dialog" aria-modal="true">
+            <div class="modal-header-custom">
+                <h3>
+                    {{ ux_icon(this.formId ? 'fa-solid:edit' : 'fa-solid:plus-circle') }}
+                    {{ (this.formId ? 'form.edit_title' : 'form.create_title')|trans({}, trans_domain) }}
+                </h3>
+                <button
+                    type="button"
+                    class="modal-close-btn"
+                    data-action="live#action"
+                    data-live-action-param="closeModal"
+                    aria-label="{{ 'form.buttons.close'|trans({}, trans_domain) }}"
+                >
+                    {{ ux_icon('fa-solid:times') }}
+                </button>
+            </div>
+
+            {{ form_start(form, {
+                attr: {
+                    'data-action': 'submit->live#action:prevent',
+                    'data-live-action-param': 'save'
+                }
+            }) }}
+                <div class="modal-body-custom">
+                    {% block modal_form_fields %}
+                        {% for field in form %}
+                            {{ form_row(field) }}
+                        {% endfor %}
+                    {% endblock %}
+                </div>
+
+                <div class="modal-footer-custom">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        data-action="live#action"
+                        data-live-action-param="closeModal"
+                    >
+                        {{ 'form.buttons.cancel'|trans({}, trans_domain) }}
+                    </button>
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                    >
+                        {{ ux_icon('fa-solid:check') }}
+                        {{ (this.formId ? 'form.buttons.save_edit' : 'form.buttons.save_create')|trans({}, trans_domain) }}
+                    </button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    {% endif %}
+</div>

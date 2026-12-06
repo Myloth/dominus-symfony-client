@@ -1,0 +1,55 @@
+{% trans_default_domain 'tags' %}
+<tr>
+    <td class="col-name">
+        <strong>{{ tag.name }}</strong>
+    </td>
+    <td class="col-slug">
+        <code class="tag-slug-pill">{{ tag.slug }}</code>
+    </td>
+    <td class="col-entity">
+        {% if tag.entityTypes is not empty %}
+            <div class="entity-badges-list">
+                {% for entityType in tag.entityTypes %}
+                    <span class="entity-badge entity-badge-{{ entityType.slug }}">
+                        {{ entityType.name ?? entityType.slug }}
+                    </span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td class="col-category">
+        {% if tag.category %}
+            <span class="category-pill">{{ tag.category }}</span>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td class="col-date">
+        {{ tag.formattedCreatedAt }}
+    </td>
+    <td class="col-actions text-right">
+        <button
+            type="button"
+            class="action-btn action-edit"
+            title="{{ 'listing.actions.edit_title'|trans }}"
+            data-action="live#action"
+            data-live-action-param="openEditModal"
+            data-live-id-param="{{ tag.id }}"
+        >
+            {{ ux_icon('fa-solid:pen') }} {{ 'listing.actions.edit'|trans }}
+        </button>
+        <button
+            type="button"
+            class="action-btn action-delete"
+            title="{{ 'listing.actions.delete_title'|trans }}"
+            data-action="live#action"
+            data-live-action-param="confirmDelete"
+            data-live-id-param="{{ tag.id }}"
+            data-live-name-param="{{ tag.name }}"
+        >
+            {{ ux_icon('fa-solid:trash-alt') }} {{ 'listing.actions.delete'|trans }}
+        </button>
+    </td>
+</tr>

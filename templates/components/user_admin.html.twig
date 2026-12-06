@@ -1,0 +1,44 @@
+{% extends 'components/listing_base.html.twig' %}
+{% trans_default_domain 'users' %}
+
+{% block search_form_fields %}
+    <div class="filter-field">
+        {{ form_label(form.name) }}
+        <div class="input-with-icon">
+            {{ ux_icon('fa-solid:search') }}
+            {{ form_widget(form.name) }}
+        </div>
+    </div>
+
+    <div class="filter-field">
+        {{ form_label(form.group) }}
+        <div class="tom-select-container" data-live-ignore>
+            {{ form_widget(form.group) }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block toolbar_add_button %}
+    <a href="{{ path('admin_users_new') }}" class="btn-primary">
+        {{ ux_icon('fa-solid:plus') }} {{ 'listing.button.add'|trans }}
+    </a>
+{% endblock %}
+
+{% block empty_add_button %}
+    <a href="{{ path('admin_users_new') }}" class="btn-primary">
+        {{ ux_icon('fa-solid:plus') }} {{ 'listing.button.add_first'|trans }}
+    </a>
+{% endblock %}
+
+{% block table_headers %}
+    <th style="width: 80px;">{{ 'listing.header.id'|trans }}</th>
+    <th>{{ 'listing.header.name'|trans }}</th>
+    <th>{{ 'listing.header.group'|trans }}</th>
+    <th class="text-right">{{ 'listing.header.actions'|trans }}</th>
+{% endblock %}
+
+{% block table_row %}
+    {{ include('components/partials/_user_row.html.twig', {
+        user: item,
+    }) }}
+{% endblock %}

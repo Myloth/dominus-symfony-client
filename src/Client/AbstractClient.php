@@ -98,4 +98,105 @@ class AbstractClient
             'raw' => $data,
         ];
     }
+
+    /**
+     * Fetches a paginated collection and falls back to client-side slicing when
+     * the API endpoint ignores the requested `itemsPerPage` parameter.
+     *
+     * @param array<string, mixed> $filters
+     *
+     * @return array{items: list<mixed>, totalItems: int, raw: array<string, mixed>}
+     */
+    protected function requestPaginatedSlice(
+        string $uri,
+        string $itemClass,
+        array $filters,
+        int $page,
+        int $itemsPerPage
+    ): array {
+        $page = max(1, $page);
+        $itemsPerPage = max(1, $itemsPerPage);
+
+        $result = $this->requestPaginated('GET', $uri, $itemClass, [
+            'query' => $filters,
+        ]);
+
+        $items = $result['items'];
+        $totalItems = $result['totalItems'];
+        $raw = $result['raw'];
+
+        if ($totalItems === 0) {
+            return $result;
+        }
+
+        $offset = ($page - 1) * $itemsPerPage;
+        $expectedTotalPages = max(1, (int) ceil($totalItems / $itemsPerPage));
+
+        if (!$this->didApiIgnoreItemsPerPage($items, $totalItems, $raw, $offset, $itemsPerPage, $expectedTotalPages)) {
+            return $result;
+        }
+
+        $allItems = $page === 1 ? $items : [];
+        $apiPage = $page === 1 ? 2 : 1;
+        $needed = min($offset + $itemsPerPage, $totalItems);
+
+        while (count($allItems) < $needed) {
+            $pageFilters = $filters;
+            $pageFilters['page'] = $apiPage;
+
+            $pageResult = $this->requestPaginated('GET', $uri, $itemClass, [
+                'query' => $pageFilters,
+            ]);
+
+            $batch = $pageResult['items'];
+            if ($batch === []) {
+                break;
+            }
+
+            $allItems = array_merge($allItems, $batch);
+            ++$apiPage;
+        }
+
+        $result['items'] = array_values(array_slice($allItems, $offset, $itemsPerPage));
+
+        return $result;
+    }
+
+    /**
+     * @param list<mixed> $items
+     * @param array<string, mixed> $raw
+     */
+    private function didApiIgnoreItemsPerPage(
+        array $items,
+        int $totalItems,
+        array $raw,
+        int $offset,
+        int $itemsPerPage,
+        int $expectedTotalPages
+    ): bool {
+        if (count($items) > $itemsPerPage) {
+            return true;
+        }
+
+        if ($offset < $totalItems && $items === []) {
+            return true;
+        }
+
+        $view = $raw['view'] ?? $raw['hydra:view'] ?? null;
+        if (is_array($view)) {
+            $lastUrl = $view['last'] ?? $view['hydra:last'] ?? null;
+            $apiLastPage = 1;
+            if (is_string($lastUrl)) {
+                $queryString = parse_url($lastUrl, \PHP_URL_QUERY);
+                parse_str((string) $queryString, $queryParams);
+                $apiLastPage = isset($queryParams['page']) ? max(1, (int) $queryParams['page']) : 1;
+            }
+
+            if ($apiLastPage !== $expectedTotalPages) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

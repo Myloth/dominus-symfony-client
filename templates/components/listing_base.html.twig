@@ -1,0 +1,236 @@
+{% set trans_domain = this.translationDomain %}
+{% set paginatedData = this.paginatedData %}
+
+<div {{ attributes }} class="admin-container {{ this.containerClass }}">
+    {# Notifications #}
+    {% if this.flash %}
+        <div class="alert alert-{{ this.flash.type }}">
+            <div class="alert-content">
+                {{ ux_icon(this.flash.type == 'success' ? 'fa-solid:check-circle' : 'fa-solid:exclamation-triangle') }}
+                <span>{{ this.flash.message }}</span>
+            </div>
+            <button type="button" class="alert-close" data-action="live#action" data-live-action-param="dismissFlash">
+                {{ ux_icon('fa-solid:times') }}
+            </button>
+        </div>
+    {% endif %}
+
+    {# Filter & Search Bar #}
+    <section class="event-search-card tag-search-card">
+        {{ form_start(form, {attr: {class: 'search-fields-grid'}}) }}
+            {% block search_form_fields %}
+                {% for field in form %}
+                    {{ form_row(field) }}
+                {% endfor %}
+            {% endblock %}
+
+            <div class="filter-actions-col">
+                <label>&nbsp;</label>
+                <button
+                    type="button"
+                    class="btn-reset-filters"
+                    data-action="live#action"
+                    data-live-action-param="resetFilters"
+                    title="{{ 'listing.button.reset_filters'|trans({}, trans_domain) }}"
+                >
+                    {{ ux_icon('fa-solid:undo') }} {{ 'listing.button.reset'|trans({}, trans_domain) }}
+                </button>
+            </div>
+        {{ form_end(form) }}
+    </section>
+
+    {# Table Card #}
+    <section class="event-table-card tag-table-card">
+        <div class="table-toolbar">
+            <div class="toolbar-left">
+                <span class="events-count-badge tags-count-badge">
+                    {{ ux_icon(this.listingIcon) }}
+                    <span>{{ 'listing.count'|trans({'%count%': paginatedData.totalItems}, trans_domain)|raw }}</span>
+                </span>
+                <span class="loading-indicator" data-loading>
+                    {{ ux_icon('fa-solid:spinner', {class: 'fa-spin'}) }} {{ 'listing.loading'|trans({}, trans_domain) }}
+                </span>
+            </div>
+
+            <div class="toolbar-right">
+                {% block toolbar_add_button %}
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        data-action="live#action"
+                        data-live-action-param="openCreateModal"
+                    >
+                        {{ ux_icon('fa-solid:plus') }} {{ 'listing.button.add'|trans({}, trans_domain) }}
+                    </button>
+                {% endblock %}
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="event-table tag-table">
+                <thead>
+                    <tr>
+                        {% block table_headers %}{% endblock %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in paginatedData.items %}
+                        {% block table_row %}{% endblock %}
+                    {% else %}
+                        <tr>
+                            <td colspan="10" class="empty-state">
+                                <div class="empty-state-inner">
+                                    {{ ux_icon('fa-solid:folder-open', {class: 'empty-icon'}) }}
+                                    <h3>{{ 'listing.empty.title'|trans({}, trans_domain) }}</h3>
+                                    <p>{{ 'listing.empty.description'|trans({}, trans_domain) }}</p>
+                                    {% if this.hasActiveFilters %}
+                                        <button
+                                            type="button"
+                                            class="btn-reset-filters"
+                                            data-action="live#action"
+                                            data-live-action-param="resetFilters"
+                                        >
+                                            {{ ux_icon('fa-solid:undo') }} {{ 'listing.button.reset_filters'|trans({}, trans_domain) }}
+                                        </button>
+                                    {% else %}
+                                        {% block empty_add_button %}
+                                            <button
+                                                type="button"
+                                                class="btn-primary"
+                                                data-action="live#action"
+                                                data-live-action-param="openCreateModal"
+                                            >
+                                                {{ ux_icon('fa-solid:plus') }} {{ 'listing.button.add_first'|trans({}, trans_domain) }}
+                                            </button>
+                                        {% endblock %}
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {# Pagination Section #}
+        {% if paginatedData.totalItems > 0 %}
+            <div class="table-pagination-bar">
+                <div class="pagination-info">
+                    {{ 'listing.pagination.info'|trans({
+                        '%start%': paginatedData.startIndex,
+                        '%end%': paginatedData.endIndex,
+                        '%total%': paginatedData.totalItems
+                    }, trans_domain)|raw }}
+                </div>
+
+                <div class="pagination-controls">
+                    <div class="per-page-selector">
+                        <label for="items-per-page">{{ 'listing.pagination.per_page'|trans({}, trans_domain) }}</label>
+                        <select id="items-per-page" data-model="search.itemsPerPage">
+                            <option value="5" {{ this.search.itemsPerPage == 5 ? 'selected' : '' }}>5</option>
+                            <option value="10" {{ this.search.itemsPerPage == 10 ? 'selected' : '' }}>10</option>
+                            <option value="25" {{ this.search.itemsPerPage == 25 ? 'selected' : '' }}>25</option>
+                            <option value="50" {{ this.search.itemsPerPage == 50 ? 'selected' : '' }}>50</option>
+                        </select>
+                    </div>
+
+                    {% if paginatedData.totalPages > 1 %}
+                        <ul class="pagination-list">
+                            <li>
+                                <button
+                                    type="button"
+                                    class="page-link {{ not paginatedData.hasPreviousPage ? 'disabled' : '' }}"
+                                    {{ not paginatedData.hasPreviousPage ? 'disabled' : '' }}
+                                    data-action="live#action"
+                                    data-live-action-param="setPage"
+                                    data-live-page-param="{{ this.search.page - 1 }}"
+                                >
+                                    {{ ux_icon('fa-solid:chevron-left') }} {{ 'listing.pagination.previous'|trans({}, trans_domain) }}
+                                </button>
+                            </li>
+
+                            {% for p in 1..paginatedData.totalPages %}
+                                {% if p == 1 or p == paginatedData.totalPages or (p >= this.search.page - 2 and p <= this.search.page + 2) %}
+                                    <li>
+                                        <button
+                                            type="button"
+                                            class="page-link {{ p == this.search.page ? 'active' : '' }}"
+                                            data-action="live#action"
+                                            data-live-action-param="setPage"
+                                            data-live-page-param="{{ p }}"
+                                        >
+                                            {{ p }}
+                                        </button>
+                                    </li>
+                                {% elseif p == this.search.page - 3 or p == this.search.page + 3 %}
+                                    <li class="page-ellipsis">...</li>
+                                {% endif %}
+                            {% endfor %}
+
+                            <li>
+                                <button
+                                    type="button"
+                                    class="page-link {{ not paginatedData.hasNextPage ? 'disabled' : '' }}"
+                                    {{ not paginatedData.hasNextPage ? 'disabled' : '' }}
+                                    data-action="live#action"
+                                    data-live-action-param="setPage"
+                                    data-live-page-param="{{ this.search.page + 1 }}"
+                                >
+                                    {{ 'listing.pagination.next'|trans({}, trans_domain) }} {{ ux_icon('fa-solid:chevron-right') }}
+                                </button>
+                            </li>
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    {% block modals %}{% endblock %}
+
+    {# Modal Confirmation Delete #}
+    {% if this.deletingItem %}
+        <div class="modal-backdrop-custom" data-action="click->live#action" data-live-action-param="cancelDelete"></div>
+        <div class="modal-dialog-custom modal-confirm-danger" role="dialog" aria-modal="true">
+            <div class="modal-header-custom danger-header">
+                <h3>
+                    {{ ux_icon('fa-solid:exclamation-triangle') }} {{ 'delete.confirm_title'|trans({}, trans_domain) }}
+                </h3>
+                <button
+                    type="button"
+                    class="modal-close-btn"
+                    data-action="live#action"
+                    data-live-action-param="cancelDelete"
+                >
+                    {{ ux_icon('fa-solid:times') }}
+                </button>
+            </div>
+            <div class="modal-body-custom">
+                <p>
+                    {{ 'delete.confirm_message'|trans({'%name%': this.deletingItem.name}, trans_domain)|raw }}
+                </p>
+                <p class="text-danger-warning">
+                    {{ ux_icon('fa-solid:info-circle') }} {{ 'delete.warning'|trans({}, trans_domain) }}
+                </p>
+            </div>
+            <div class="modal-footer-custom">
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    data-action="live#action"
+                    data-live-action-param="cancelDelete"
+                >
+                    {{ 'delete.buttons.cancel'|trans({}, trans_domain) }}
+                </button>
+                <button
+                    type="button"
+                    class="btn-danger-confirm"
+                    data-action="live#action"
+                    data-live-action-param="executeDelete"
+                >
+                    {{ ux_icon('fa-solid:trash-alt') }} {{ 'delete.buttons.confirm'|trans({}, trans_domain) }}
+                </button>
+            </div>
+        </div>
+    {% endif %}
+</div>

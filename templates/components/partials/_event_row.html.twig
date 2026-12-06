@@ -1,0 +1,85 @@
+{% trans_default_domain 'events' %}
+<tr>
+    <td class="col-name">
+        <div class="event-name-wrapper">
+            <strong>{{ event.name }}</strong>
+            {% if event.tags is not empty %}
+                <div class="event-tags-inline">
+                    {% for tagIri in event.tags %}
+                        {% if tagsMap[tagIri] is defined %}
+                            <span class="event-tag-badge">
+                                {{ ux_icon('fa-solid:tag') }} {{ tagsMap[tagIri].name }}
+                            </span>
+                        {% else %}
+                            <span class="event-tag-badge">
+                                {{ ux_icon('fa-solid:tag') }} {{ tagIri }}
+                            </span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </td>
+    <td class="col-date">
+        {% if event.startDate %}
+            <span class="date-pill">
+                {{ ux_icon('fa-solid:clock') }} {{ event.formattedStartDate }}
+            </span>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td class="col-date">
+        {% if event.endDate %}
+            <span class="date-pill">
+                {{ ux_icon('fa-solid:clock') }} {{ event.formattedEndDate }}
+            </span>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td class="col-status">
+        <button
+            type="button"
+            class="status-badge {{ event.active ? 'status-active' : 'status-inactive' }}"
+            title="{{ (event.active ? 'listing.status.toggle_inactive' : 'listing.status.toggle_active')|trans }}"
+            data-action="live#action"
+            data-live-action-param="toggleActive"
+            data-live-id-param="{{ event.id }}"
+            data-live-current-state-param="{{ event.active ? '1' : '0' }}"
+        >
+            <span class="status-dot"></span>
+            {{ (event.active ? 'listing.status.active' : 'listing.status.inactive')|trans }}
+        </button>
+    </td>
+    <td class="col-description" title="{{ event.description }}">
+        {% if event.description %}
+            <span class="description-excerpt">{{ event.shortDescription(80) }}</span>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td class="col-actions text-right">
+        <button
+            type="button"
+            class="action-btn action-edit"
+            title="{{ 'listing.actions.edit_title'|trans }}"
+            data-action="live#action"
+            data-live-action-param="openEditModal"
+            data-live-id-param="{{ event.id }}"
+        >
+            {{ ux_icon('fa-solid:pen') }} {{ 'listing.actions.edit'|trans }}
+        </button>
+        <button
+            type="button"
+            class="action-btn action-delete"
+            title="{{ 'listing.actions.delete_title'|trans }}"
+            data-action="live#action"
+            data-live-action-param="confirmDelete"
+            data-live-id-param="{{ event.id }}"
+            data-live-name-param="{{ event.name }}"
+        >
+            {{ ux_icon('fa-solid:trash-alt') }} {{ 'listing.actions.delete'|trans }}
+        </button>
+    </td>
+</tr>

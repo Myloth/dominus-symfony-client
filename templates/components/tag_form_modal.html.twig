@@ -1,0 +1,25 @@
+{% extends 'components/form_modal_base.html.twig' %}
+{% trans_default_domain 'tags' %}
+
+{% block modal_form_fields %}
+    {{ form_row(form.name) }}
+
+    <div class="modal-form-group {{ not form.entityTypes.vars.valid ? 'has-error' : '' }}">
+        {{ form_label(form.entityTypes) }}
+        {% if this.availableEntityTypes is not empty %}
+            <div class="tom-select-container" data-live-ignore>
+                {{ form_widget(form.entityTypes) }}
+            </div>
+        {% else %}
+            {% do form.entityTypes.setRendered %}
+            <div class="empty-entity-types-notice">
+                {{ ux_icon('fa-solid:info-circle') }}
+                <span>{{ 'form.entityType_empty'|trans }}</span>
+            </div>
+        {% endif %}
+        {{ form_errors(form.entityTypes) }}
+        {{ form_help(form.entityTypes) }}
+    </div>
+
+    {{ form_row(form.category) }}
+{% endblock %}
