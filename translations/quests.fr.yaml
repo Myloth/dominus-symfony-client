@@ -1,0 +1,51 @@
+quests:
+  listing:
+    title: "Gestion des Quêtes"
+    count: "%count% quête au total|%count% quêtes au total"
+    button:
+      add: "Créer une quête"
+      reset: "Réinitialiser"
+    filters:
+      name: "Nom de la quête"
+      minGuildLevel: "Niveau de guilde requis"
+      event: "Événement lié"
+      all_events: "Tous les événements"
+      tag: "Tag associé"
+      all_tags: "Tous les tags"
+    header:
+      name: "Nom"
+      minGuildLevel: "Niveau de guilde requis"
+      event: "Événement lié"
+      tags: "Tags associés"
+      createdAt: "Date de création"
+      actions: "Actions"
+    empty:
+      title: "Aucune quête trouvée"
+      description: "Aucune quête ne correspond à vos critères de recherche."
+    actions:
+      edit: "Modifier"
+    pagination:
+      info: "Affichage de %start% à %end% sur %total% quêtes"
+      per_page: "Par page :"
+      previous: "Précédent"
+      next: "Suivant"
+  form:
+    create_title: "Créer une quête"
+    edit_title: "Modifier la quête : %name%"
+    tabs:
+      general: "Général"
+      dialogues: "Dialogues"
+      prerequisites: "Pré-requis"
+      rewards: "Récompenses détaillées"
+    name: "Nom de la quête"
+    minGuildLevel: "Niveau de guilde requis"
+    preReqQuest: "Quête parente"
+    event: "Événement lié"
+    objectives: "Objectifs (JSON)"
+    tags: "Tags associés"
+    buttons:
+      back: "Retour à la liste"
+      cancel: "Annuler"
+      format_json: "Formater / Valider JSON"
+      save_create: "Créer la quête"
+      save_edit: "Enregistrer les modifications"

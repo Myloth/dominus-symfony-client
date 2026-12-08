@@ -1,0 +1,246 @@
+<div {{ attributes }} class="quest-form-container">
+
+    {# Notifications #}
+    {% if this.flash %}
+        <div class="alert alert-{{ this.flash.type }}">
+            <div class="alert-content">
+                {{ ux_icon(this.flash.type == 'success' ? 'fa-solid:check-circle' : 'fa-solid:exclamation-triangle') }}
+                <span>{{ this.flash.message }}</span>
+            </div>
+            <button type="button" class="alert-close" data-action="live#action" data-live-action-param="dismissFlash">
+                {{ ux_icon('fa-solid:times') }}
+            </button>
+        </div>
+    {% endif %}
+
+    {% set tabs = this.tabs %}
+
+    <section class="quest-tabs-card">
+        {# Multi-tab navigation header #}
+        <div class="quest-tabs-header">
+            <ul class="quest-tabs-nav" role="tablist">
+                {% for tabKey, tab in tabs %}
+                    <li role="presentation">
+                        <button
+                            type="button"
+                            role="tab"
+                            class="quest-tab-btn {{ this.activeTab == tabKey ? 'active' : '' }} {{ not tab.ready ? 'is-future' : '' }}"
+                            aria-selected="{{ this.activeTab == tabKey ? 'true' : 'false' }}"
+                            data-action="live#action"
+                            data-live-action-param="selectTab"
+                            data-live-tab-param="{{ tabKey }}"
+                        >
+                            {{ ux_icon(tab.icon) }}
+                            <span>{{ tab.label }}</span>
+                            {% if not tab.ready %}
+                                <span class="tab-soon-badge">Bientôt</span>
+                            {% endif %}
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if not this.editMode %}
+                <div class="creation-tabs-hint">
+                    {{ ux_icon('fa-solid:info-circle') }}
+                    <span>Les onglets avancés (Dialogues, Pré-requis, Récompenses) seront disponibles après la création.</span>
+                </div>
+            {% endif %}
+        </div>
+
+        {# Tab content #}
+        <div class="quest-tab-body">
+            {% if this.activeTab == 'general' %}
+                {% set availableParentQuests = this.availableParentQuests %}
+                {% set availableEvents = this.availableEvents %}
+                {% set availableTags = this.questTags %}
+
+                <form class="quest-general-form" data-action="submit->live#action:prevent" data-live-action-param="save">
+                    {# Row 1: Nom & Niveau de guilde requis #}
+                    <div class="form-grid-two">
+                        <div class="form-group {{ this.validationErrors.name is defined ? 'has-error' : '' }}">
+                            <label for="form-quest-name">
+                                Nom de la quête <span class="required-star">*</span>
+                            </label>
+                            <input
+                                id="form-quest-name"
+                                type="text"
+                                placeholder="ex: La chute de la citadelle..."
+                                data-model="form.name"
+                                value="{{ this.form.name }}"
+                                autofocus
+                            >
+                            {% if this.validationErrors.name is defined %}
+                                <span class="field-error-msg">{{ this.validationErrors.name }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group {{ this.validationErrors.minGuildLevel is defined ? 'has-error' : '' }}">
+                            <label for="form-quest-min-guild-level">
+                                Niveau de guilde requis <span class="optional-tag">(optionnel)</span>
+                            </label>
+                            <input
+                                id="form-quest-min-guild-level"
+                                type="number"
+                                min="0"
+                                step="1"
+                                placeholder="Laisser vide si aucun niveau requis"
+                                data-model="form.minGuildLevel"
+                                value="{{ this.form.minGuildLevel }}"
+                            >
+                            {% if this.validationErrors.minGuildLevel is defined %}
+                                <span class="field-error-msg">{{ this.validationErrors.minGuildLevel }}</span>
+                            {% else %}
+                                <small class="field-hint">Niveau minimal de guilde nécessaire pour accéder à cette quête.</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {# Row 2: Quête parente & Événement lié #}
+                    <div class="form-grid-two">
+                        <div class="form-group {{ this.validationErrors.preReqQuest is defined ? 'has-error' : '' }}">
+                            <label for="form-quest-parent">
+                                Quête parente <span class="optional-tag">(optionnel)</span>
+                            </label>
+                            <select id="form-quest-parent" data-model="form.preReqQuest">
+                                <option value="" {{ this.form.preReqQuest == '' ? 'selected' : '' }}>Aucune quête parente</option>
+                                {% for parentQuest in availableParentQuests %}
+                                    {% set parentIri = parentQuest.iri %}
+                                    <option value="{{ parentIri }}" {{ this.form.preReqQuest == parentIri ? 'selected' : '' }}>
+                                        {{ parentQuest.name }}{% if parentQuest.minGuildLevel is not null %} (Niv. {{ parentQuest.minGuildLevel }}){% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if this.validationErrors.preReqQuest is defined %}
+                                <span class="field-error-msg">{{ this.validationErrors.preReqQuest }}</span>
+                            {% else %}
+                                <small class="field-hint">Quête devant être accomplie avant de débloquer celle-ci.</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group {{ this.validationErrors.event is defined ? 'has-error' : '' }}">
+                            <label for="form-quest-event">
+                                Événement lié <span class="optional-tag">(optionnel)</span>
+                            </label>
+                            <select id="form-quest-event" data-model="form.event">
+                                <option value="" {{ this.form.event == '' ? 'selected' : '' }}>Aucun événement lié</option>
+                                {% for event in availableEvents %}
+                                    {% set eventIri = event.apiId ?? ('/events/' ~ event.id) %}
+                                    <option value="{{ eventIri }}" {{ this.form.event == eventIri ? 'selected' : '' }}>
+                                        {{ event.name }}{% if not event.active %} (Inactif){% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <small class="field-hint">Associer cette quête à un événement temporaire ou saisonnier.</small>
+                        </div>
+                    </div>
+
+                    {# Tags (multi-select filtered on entityType = quest with TomSelect) #}
+                    <div class="form-group">
+                        <label for="form-quest-tags">
+                            Tags associés <span class="optional-tag">(filtrés sur entityType = quest)</span>
+                        </label>
+
+                        {% if availableTags is not empty %}
+                            <div class="tom-select-container" data-live-ignore>
+                                <select
+                                    id="form-quest-tags"
+                                    data-controller="tom-select"
+                                    data-tom-select-placeholder-value="Rechercher et sélectionner des tags de quête..."
+                                    data-model="norender|form.tags"
+                                    multiple
+                                >
+                                    {% for tag in availableTags %}
+                                        {% set tagIri = tag.apiId ?? ('/tags/' ~ tag.id) %}
+                                        <option value="{{ tagIri }}" {{ tagIri in this.form.tags ? 'selected' : '' }}>
+                                            {{ tag.name }} ({{ tag.slug }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <small class="field-hint">Sélectionnez un ou plusieurs tags associés à cette quête.</small>
+                        {% else %}
+                            <div class="empty-tags-notice">
+                                {{ ux_icon('fa-solid:info-circle') }}
+                                <span>Aucun tag de type <code>quest</code> n'est disponible. Vous pouvez en créer depuis la <a href="{{ path('admin_tags_list') }}">Gestion des Tags</a>.</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {# Objectifs (JSON structuré) #}
+                    <div class="form-group {{ this.validationErrors.objectives is defined ? 'has-error' : '' }}">
+                        <div class="label-with-action">
+                            <label for="form-quest-objectives">
+                                Objectifs <span class="optional-tag">(format JSON)</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="btn-format-json"
+                                data-action="live#action"
+                                data-live-action-param="formatObjectives"
+                                title="Valider et indenter le JSON"
+                            >
+                                {{ ux_icon('fa-solid:check') }} Formater / Valider JSON
+                            </button>
+                        </div>
+                        <textarea
+                            id="form-quest-objectives"
+                            class="json-editor"
+                            rows="8"
+                            spellcheck="false"
+                            placeholder='[{"type": "kill", "target": "goblin", "count": 10}]'
+                            data-model="form.objectives"
+                        >{{ this.form.objectives }}</textarea>
+                        {% if this.validationErrors.objectives is defined %}
+                            <span class="field-error-msg">{{ this.validationErrors.objectives }}</span>
+                        {% else %}
+                            <small class="field-hint">Saisissez un objet ou un tableau JSON valide décrivant les objectifs de la quête. Laissez vide pour aucun objectif.</small>
+                        {% endif %}
+                    </div>
+
+                    {# Form actions footer #}
+                    <div class="quest-form-footer">
+                        <div class="footer-left">
+                            <span class="loading-indicator" data-loading>
+                                {{ ux_icon('fa-solid:spinner', {class: 'fa-spin'}) }} Enregistrement...
+                            </span>
+                        </div>
+                        <div class="footer-right">
+                            <a href="{{ path('admin_quests_list') }}" class="btn-secondary">
+                                Annuler
+                            </a>
+                            <button type="submit" class="btn-primary">
+                                {{ ux_icon('fa-solid:save') }}
+                                {{ this.editMode ? 'Enregistrer les modifications' : 'Créer la quête' }}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            {% elseif tabs[this.activeTab] is defined %}
+                {% set currentTab = tabs[this.activeTab] %}
+                <div class="future-tab-placeholder">
+                    <div class="placeholder-icon">
+                        {{ ux_icon(currentTab.icon) }}
+                    </div>
+                    <h3>{{ currentTab.title|default(currentTab.label) }}</h3>
+                    <p>{{ currentTab.description|default('Cette section sera disponible dans une prochaine itération.') }}</p>
+                    <span class="placeholder-status-pill">
+                        {{ ux_icon('fa-solid:clock') }} Fonctionnalité planifiée
+                    </span>
+                    <div class="placeholder-actions">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            data-action="live#action"
+                            data-live-action-param="selectTab"
+                            data-live-tab-param="general"
+                        >
+                            {{ ux_icon('fa-solid:arrow-left') }} Retour à l'onglet Général
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+</div>

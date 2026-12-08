@@ -1,0 +1,30 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Administration - {{ questId ? 'Modifier la quête' : 'Créer une quête' }}{% endblock %}
+
+{% block pageActions %}
+    <div class="page-actions">
+        <a href="{{ path('admin_quests_list') }}" class="btn-secondary">
+            {{ ux_icon('fa-solid:arrow-left') }} Retour à la liste
+        </a>
+    </div>
+{% endblock %}
+
+{% block pageContent %}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="quest-page-alert alert-{{ type }}">
+                <div class="alert-content">
+                    {{ ux_icon(type == 'success' ? 'fa-solid:check-circle' : 'fa-solid:exclamation-triangle') }}
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <twig:quest_form :questId="questId" :quest="quest" />
+{% endblock %}
+
+{% block javascripts %}
+    {{ importmap('app') }}
+{% endblock %}

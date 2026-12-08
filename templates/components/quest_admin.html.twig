@@ -1,0 +1,300 @@
+<div {{ attributes }} class="quest-admin-container">
+
+    {# Notifications #}
+    {% if this.flash %}
+        <div class="alert alert-{{ this.flash.type }}">
+            <div class="alert-content">
+                {{ ux_icon(this.flash.type == 'success' ? 'fa-solid:check-circle' : 'fa-solid:exclamation-triangle') }}
+                <span>{{ this.flash.message }}</span>
+            </div>
+            <button type="button" class="alert-close" data-action="live#action" data-live-action-param="dismissFlash">
+                {{ ux_icon('fa-solid:times') }}
+            </button>
+        </div>
+    {% endif %}
+
+    {% set availableEvents = this.availableEvents %}
+    {% set availableTags = this.questTags %}
+
+    {# Filter & Search Bar #}
+    <section class="quest-search-card">
+        <div class="search-fields-grid">
+            <div class="filter-field">
+                <label for="filter-quest-name">Nom de la quête</label>
+                <div class="input-with-icon">
+                    {{ ux_icon('fa-solid:search') }}
+                    <input
+                        id="filter-quest-name"
+                        type="text"
+                        placeholder="Rechercher par nom..."
+                        data-model="debounce(250)|search.name"
+                        value="{{ this.search.name }}"
+                    >
+                </div>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-quest-level">Niveau de guilde requis</label>
+                <input
+                    id="filter-quest-level"
+                    type="number"
+                    min="0"
+                    placeholder="Ex: 5"
+                    data-model="debounce(250)|search.minGuildLevel"
+                    value="{{ this.search.minGuildLevel }}"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-quest-event">Événement lié</label>
+                <select id="filter-quest-event" data-model="search.event">
+                    <option value="" {{ this.search.event == '' ? 'selected' : '' }}>Tous les événements</option>
+                    {% for event in availableEvents %}
+                        {% if event.id is not null %}
+                            <option value="{{ event.id }}" {{ this.search.event == (event.id ~ '') ? 'selected' : '' }}>
+                                {{ event.name }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-quest-tag">Tag associé</label>
+                <select id="filter-quest-tag" data-model="search.tag">
+                    <option value="" {{ this.search.tag == '' ? 'selected' : '' }}>Tous les tags</option>
+                    {% for tag in availableTags %}
+                        {% if tag.slug %}
+                            <option value="{{ tag.slug }}" {{ this.search.tag == tag.slug ? 'selected' : '' }}>
+                                {{ tag.name }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions-col">
+                <label>&nbsp;</label>
+                <button
+                    type="button"
+                    class="btn-reset-filters"
+                    data-action="live#action"
+                    data-live-action-param="resetFilters"
+                    title="Réinitialiser les filtres"
+                >
+                    {{ ux_icon('fa-solid:undo') }} Réinitialiser
+                </button>
+            </div>
+        </div>
+    </section>
+
+    {# Table Card #}
+    {% set paginatedData = this.quests %}
+    {% set eventsMap = this.eventsMap %}
+    {% set tagsMap = this.questTagsMap %}
+    <section class="quest-table-card">
+        <div class="table-toolbar">
+            <div class="toolbar-left">
+                <span class="quests-count-badge">
+                    {{ ux_icon('fa-solid:crown') }}
+                    <strong>{{ paginatedData.totalItems }}</strong> quête{{ paginatedData.totalItems > 1 ? 's' : '' }} au total
+                </span>
+                <span class="loading-indicator" data-loading>
+                    {{ ux_icon('fa-solid:spinner', {class: 'fa-spin'}) }} Chargement...
+                </span>
+            </div>
+
+            <div class="toolbar-right">
+                <a href="{{ path('admin_quests_new') }}" class="btn-primary">
+                    {{ ux_icon('fa-solid:plus') }} Créer une quête
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="quest-table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Niveau de guilde requis</th>
+                        <th>Événement lié</th>
+                        <th>Tags associés</th>
+                        <th>Date de création</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quest in paginatedData.items %}
+                        <tr>
+                            <td class="col-name">
+                                <a href="{{ path('admin_quests_edit', {id: quest.id}) }}" class="quest-name-link">
+                                    {{ quest.name }}
+                                </a>
+                            </td>
+                            <td class="col-level">
+                                {% if quest.minGuildLevel is not null %}
+                                    <span class="guild-level-badge">
+                                        {{ ux_icon('fa-solid:shield-alt') }} Niv. {{ quest.minGuildLevel }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">Aucun</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-event">
+                                {% set eventIri = quest.eventIri %}
+                                {% set eventId = quest.eventId %}
+                                {% if quest.eventName %}
+                                    <span class="event-pill">
+                                        {{ ux_icon('fa-solid:calendar-alt') }} {{ quest.eventName }}
+                                    </span>
+                                {% elseif eventIri and eventsMap[eventIri] is defined %}
+                                    <span class="event-pill">
+                                        {{ ux_icon('fa-solid:calendar-alt') }} {{ eventsMap[eventIri].name }}
+                                    </span>
+                                {% elseif eventId is not null and eventsMap[eventId ~ ''] is defined %}
+                                    <span class="event-pill">
+                                        {{ ux_icon('fa-solid:calendar-alt') }} {{ eventsMap[eventId ~ ''].name }}
+                                    </span>
+                                {% elseif eventIri %}
+                                    <span class="event-pill">
+                                        {{ ux_icon('fa-solid:calendar-alt') }} {{ eventIri }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-tags">
+                                {% set questTagIris = quest.tagIris %}
+                                {% if questTagIris is not empty %}
+                                    <div class="quest-tags-list">
+                                        {% for tagIri in questTagIris %}
+                                            {% if tagsMap[tagIri] is defined %}
+                                                <span class="quest-tag-badge">
+                                                    {{ ux_icon('fa-solid:tag') }} {{ tagsMap[tagIri].name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="quest-tag-badge">
+                                                    {{ ux_icon('fa-solid:tag') }} {{ tagIri }}
+                                                </span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-date">
+                                <span class="date-pill">
+                                    {{ ux_icon('fa-solid:clock') }} {{ quest.formattedCreatedAt }}
+                                </span>
+                            </td>
+                            <td class="col-actions text-right">
+                                <a
+                                    href="{{ path('admin_quests_edit', {id: quest.id}) }}"
+                                    class="action-btn action-edit"
+                                    title="Modifier la quête"
+                                >
+                                    {{ ux_icon('fa-solid:pen') }} Modifier
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div class="empty-state-inner">
+                                    {{ ux_icon('fa-solid:folder-open', {class: 'empty-icon'}) }}
+                                    <h3>Aucune quête trouvée</h3>
+                                    <p>Aucune quête ne correspond à vos critères de recherche.</p>
+                                    {% if this.hasActiveFilters %}
+                                        <button
+                                            type="button"
+                                            class="btn-reset-filters"
+                                            data-action="live#action"
+                                            data-live-action-param="resetFilters"
+                                        >
+                                            {{ ux_icon('fa-solid:undo') }} Réinitialiser les filtres
+                                        </button>
+                                    {% else %}
+                                        <a href="{{ path('admin_quests_new') }}" class="btn-primary">
+                                            {{ ux_icon('fa-solid:plus') }} Créer la première quête
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {# Pagination Section #}
+        {% if paginatedData.totalItems > 0 %}
+            <div class="table-pagination-bar">
+                <div class="pagination-info">
+                    Affichage de <strong>{{ paginatedData.startIndex }}</strong> à <strong>{{ paginatedData.endIndex }}</strong> sur <strong>{{ paginatedData.totalItems }}</strong> quête{{ paginatedData.totalItems > 1 ? 's' : '' }}
+                </div>
+
+                <div class="pagination-controls">
+                    <div class="per-page-selector">
+                        <label for="quest-items-per-page">Par page :</label>
+                        <select id="quest-items-per-page" data-model="search.itemsPerPage">
+                            <option value="5" {{ this.search.itemsPerPage == 5 ? 'selected' : '' }}>5</option>
+                            <option value="10" {{ this.search.itemsPerPage == 10 ? 'selected' : '' }}>10</option>
+                            <option value="25" {{ this.search.itemsPerPage == 25 ? 'selected' : '' }}>25</option>
+                            <option value="50" {{ this.search.itemsPerPage == 50 ? 'selected' : '' }}>50</option>
+                        </select>
+                    </div>
+
+                    {% if paginatedData.totalPages > 1 %}
+                        <ul class="pagination-list">
+                            <li>
+                                <button
+                                    type="button"
+                                    class="page-link {{ not paginatedData.hasPreviousPage ? 'disabled' : '' }}"
+                                    {{ not paginatedData.hasPreviousPage ? 'disabled' : '' }}
+                                    data-action="live#action"
+                                    data-live-action-param="setPage"
+                                    data-live-page-param="{{ this.search.page - 1 }}"
+                                >
+                                    {{ ux_icon('fa-solid:chevron-left') }} Précédent
+                                </button>
+                            </li>
+
+                            {% for p in 1..paginatedData.totalPages %}
+                                {% if p == 1 or p == paginatedData.totalPages or (p >= this.search.page - 2 and p <= this.search.page + 2) %}
+                                    <li>
+                                        <button
+                                            type="button"
+                                            class="page-link {{ p == this.search.page ? 'active' : '' }}"
+                                            data-action="live#action"
+                                            data-live-action-param="setPage"
+                                            data-live-page-param="{{ p }}"
+                                        >
+                                            {{ p }}
+                                        </button>
+                                    </li>
+                                {% elseif p == this.search.page - 3 or p == this.search.page + 3 %}
+                                    <li class="page-ellipsis">...</li>
+                                {% endif %}
+                            {% endfor %}
+
+                            <li>
+                                <button
+                                    type="button"
+                                    class="page-link {{ not paginatedData.hasNextPage ? 'disabled' : '' }}"
+                                    {{ not paginatedData.hasNextPage ? 'disabled' : '' }}
+                                    data-action="live#action"
+                                    data-live-action-param="setPage"
+                                    data-live-page-param="{{ this.search.page + 1 }}"
+                                >
+                                    Suivant {{ ux_icon('fa-solid:chevron-right') }}
+                                </button>
+                            </li>
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
