@@ -43,3 +43,8 @@ symfony-cmd:
 	fi
 	docker compose exec -it $(CONTAINER_NAME) $(CONSOLE) $(CMD)
 
+.PHONY: install
+install: up
+	docker compose exec $(CONTAINER_NAME) composer install
+	make symfony-cmd CMD="typescript:build"
+	make symfony-cmd CMD="sass:build"
